@@ -37,9 +37,9 @@ import {
     renderLogPreview,
 } from './src/logger.js';
 import { validTheme } from './src/themes.js';
-import { renderFab, renderStSettings, renderPanel } from './src/render.js';
+import { renderStSettings, renderPanel } from './src/render.js';
 
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 const SETTINGS_KEY = 'poImeni';
 const META_KEY = 'po_imeni';
 const PROMPT_KEY = 'po_imeni';
@@ -200,7 +200,6 @@ function updateInjection(overrideRoll = null) {
     if (typeof c.setExtensionPrompt === 'function') {
         c.setExtensionPrompt(PROMPT_KEY, text, 1, depth, false, role);
     }
-    markFab(Boolean(s.enabled && hasChat() && roll && roll.mode === 'nickname'));
     return text;
 }
 
@@ -603,14 +602,12 @@ function handleAction(action, el) {
         case 'toggle-theme': {
             s.theme = validTheme(s.theme) === 'dark' ? 'light' : 'dark';
             saveSettings();
-            refreshFabTheme();
             renderPanelNow();
             return;
         }
         case 'set-theme': {
             s.theme = validTheme(el.dataset.piTheme);
             saveSettings();
-            refreshFabTheme();
             renderPanelNow();
             return;
         }
@@ -853,11 +850,6 @@ function bindPanelEvents(root) {
             Object.assign(s, normalized);
             saveSettings();
 
-            if (key === 'theme') refreshFabTheme();
-            if (key === 'fab') {
-                addFab();
-                syncMenuItem();
-            }
             updateInjection();
             syncStSettings();
             renderPanelNow();
@@ -880,144 +872,34 @@ function bindPanelEvents(root) {
     }, true);
 }
 
-// ---------- Плавающая кнопка (#pi_fab), меню и настройки ST ----------
+// ---------- Меню «волшебной палочки» и настройки ST ----------
 
-function placeFab(btn) {
-    const pos = settings().fabPos;
-    const w = btn.offsetWidth || 46;
-    const h = btn.offsetHeight || 46;
-    const rawX = pos ? pos.x : window.innerWidth - w - 20;
-    const rawY = pos ? pos.y : Math.round(window.innerHeight * 0.72);
-    const x = Math.min(Math.max(rawX, 4), Math.max(4, window.innerWidth - w - 4));
-    const y = Math.min(Math.max(rawY, 4), Math.max(4, window.innerHeight - h - 4));
-    btn.style.left = `${x}px`;
-    btn.style.top = `${y}px`;
-}
-
-function refreshFabTheme() {
-    const btn = document.getElementById('pi_fab');
-    if (!btn) return;
-    const theme = validTheme(settings().theme);
-    for (const cls of [...btn.classList]) {
-        if (cls.startsWith('pi-theme-')) btn.classList.remove(cls);
-    }
-    btn.classList.add(`pi-theme-${theme}`);
-}
-
-function markFab(on) {
-    const dot = document.querySelector('#pi_fab .pi-fab-dot');
-    if (dot) dot.hidden = !on;
-}
-
-function addFab() {
-    let btn = document.getElementById('pi_fab');
-    const s = settings();
-    if (!s.fab) {
-        if (btn) btn.remove();
-        return;
-    }
-    if (btn) {
-        refreshFabTheme();
-        return;
-    }
-
-    btn = document.createElement('button');
-    btn.id = 'pi_fab';
-    btn.type = 'button';
-    btn.title = 'По имени (можно перетащить)';
-    btn.setAttribute('aria-label', 'По имени');
-    btn.innerHTML = renderFab(s.theme, false);
-    document.body.appendChild(btn);
-    refreshFabTheme();
-    placeFab(btn);
-
-    let drag = null;
-    let frame = 0;
-    let lastToggle = 0;
-
-    const paint = () => {
-        frame = 0;
-        if (!drag) return;
-        btn.style.transform = `translate3d(${drag.x - drag.bx}px, ${drag.y - drag.by}px, 0)`;
-    };
-
-    btn.addEventListener('pointerdown', e => {
-        if (e.button !== 0) return;
-        drag = {
-            id: e.pointerId,
-            sx: e.clientX,
-            sy: e.clientY,
-            bx: btn.offsetLeft,
-            by: btn.offsetTop,
-            x: btn.offsetLeft,
-            y: btn.offsetTop,
-            w: btn.offsetWidth,
-            h: btn.offsetHeight,
-            moved: false,
-        };
-        btn.setPointerCapture(e.pointerId);
-    });
-
-    btn.addEventListener('pointermove', e => {
-        if (!drag || e.pointerId !== drag.id) return;
-        const dx = e.clientX - drag.sx;
-        const dy = e.clientY - drag.sy;
-        if (!drag.moved && Math.hypot(dx, dy) < 6) return;
-        if (!drag.moved) btn.classList.add('pi-dragging');
-        drag.moved = true;
-        drag.x = Math.min(Math.max(drag.bx + dx, 4), Math.max(4, window.innerWidth - drag.w - 4));
-        drag.y = Math.min(Math.max(drag.by + dy, 4), Math.max(4, window.innerHeight - drag.h - 4));
-        if (!frame) frame = requestAnimationFrame(paint);
-    });
-
-    const endDrag = e => {
-        if (!drag || e.pointerId !== drag.id) return;
-        const moved = drag.moved;
-        const fin = drag;
-        drag = null;
-        if (frame) cancelAnimationFrame(frame);
-        frame = 0;
-        btn.classList.remove('pi-dragging');
-        if (moved) {
-            lastToggle = Date.now();
-            btn.style.transform = '';
-            btn.style.left = `${fin.x}px`;
-            btn.style.top = `${fin.y}px`;
-            settings().fabPos = { x: Math.round(fin.x), y: Math.round(fin.y) };
-            saveSettings();
-        } else if (e.type === 'pointerup') {
-            lastToggle = Date.now();
-            togglePanel();
-        }
-    };
-
-    btn.addEventListener('click', () => {
-        if (Date.now() - lastToggle < 400) return;
-        lastToggle = Date.now();
-        togglePanel();
-    });
-    btn.addEventListener('pointerup', endDrag);
-    btn.addEventListener('pointercancel', endDrag);
-}
-
-function syncMenuItem() {
-    const item = document.getElementById('pi_menu_item');
-    if (item) item.style.display = settings().fab ? 'none' : '';
-}
-
-function addMenuAndFab() {
-    addFab();
+function addMenuButton() {
+    document.getElementById('pi_fab')?.remove();
     const menu = document.getElementById('extensionsMenu');
-    if (menu && !document.getElementById('pi_menu_item')) {
-        const item = document.createElement('div');
-        item.id = 'pi_menu_item';
-        item.className = 'list-group-item flex-container flexGap5 interactable';
-        item.tabIndex = 0;
-        item.innerHTML = '<div class="fa-solid fa-comment-dots extensionsMenuExtensionButton"></div>🏷️ По имени';
-        item.addEventListener('click', () => openPanel());
-        menu.appendChild(item);
-    }
-    syncMenuItem();
+    if (!menu || document.getElementById('pi_menu_item')) return;
+
+    const item = document.createElement('div');
+    item.id = 'pi_menu_item';
+    item.className = 'list-group-item flex-container flexGap5 interactable';
+    item.tabIndex = 0;
+    item.innerHTML = '<div class="fa-solid fa-comment-dots extensionsMenuExtensionButton"></div><span>По имени</span>';
+
+    const triggerOpen = () => {
+        if (menu.style.display !== 'none') {
+            menu.style.display = 'none';
+        }
+        openPanel();
+    };
+
+    item.addEventListener('click', triggerOpen);
+    item.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            triggerOpen();
+        }
+    });
+    menu.appendChild(item);
 }
 
 function buildStCtxInfo() {
@@ -1047,10 +929,6 @@ function addStSettings() {
         const s = settings();
         s[key] = Boolean(e.target.checked);
         saveSettings();
-        if (key === 'fab') {
-            addFab();
-            syncMenuItem();
-        }
         updateInjection();
         syncStSettings();
         if (panelOpen) renderPanelNow();
@@ -1184,7 +1062,7 @@ function init() {
 
     logInfo('app', 'Расширение запущено', { version: VERSION });
     settings();
-    addMenuAndFab();
+    addMenuButton();
     addStSettings();
     registerSlashCommands();
 
@@ -1200,10 +1078,11 @@ function init() {
         if (e.key === 'Escape' && panelOpen) closePanel();
     });
 
-    window.addEventListener('resize', () => {
-        const b = document.getElementById('pi_fab');
-        if (b) placeFab(b);
-    });
+    document.addEventListener('click', e => {
+        if (e.target?.closest?.('#extensionsMenuButton')) {
+            addMenuButton();
+        }
+    }, true);
 
     onChatChanged();
 }

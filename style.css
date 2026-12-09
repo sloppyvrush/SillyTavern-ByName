@@ -1,10 +1,15 @@
-/* ===== Расширение «По имени» v0.3.0: хост, гладкое FAB-облачко и настройки ST ===== */
+/* ===== Расширение «По имени» v0.3.1: хост и настройки ST ===== */
 
 #pi_host {
     all: initial;
 }
 
 #pi_host[data-pi-open="1"] {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
     z-index: 2147483150 !important;
 }
 
@@ -88,154 +93,4 @@
 
 .pi-st-settings [hidden] {
     display: none !important;
-}
-
-/* ---------- Гладкая скруглённая кнопка-облачко #pi_fab (46×46, radius 16px) ---------- */
-#pi_fab.pi-theme-dark {
-    --pif-bg: #262231;
-    --pif-border: #4a4360;
-    --pif-ink: #ece6f5;
-    --pif-accent: #c6a8ff;
-    --pif-dot: #ff9ec7;
-    --pif-shadow: 0 8px 20px rgba(0, 0, 0, .42);
-}
-
-#pi_fab.pi-theme-light {
-    --pif-bg: #fbf6ea;
-    --pif-border: rgba(43, 42, 74, .28);
-    --pif-ink: #2b2a4a;
-    --pif-accent: #6b43b5;
-    --pif-dot: #f28cb4;
-    --pif-shadow: 0 8px 20px rgba(43, 42, 74, .22);
-}
-
-#pi_fab {
-    all: initial;
-    position: fixed;
-    z-index: 3040;
-    box-sizing: border-box;
-    display: block;
-    width: 46px;
-    height: 46px;
-    margin: 0;
-    padding: 0;
-    border: none;
-    border-radius: 16px;
-    background: none;
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    will-change: transform;
-    contain: layout style;
-}
-
-#pi_fab *,
-#pi_fab *::before,
-#pi_fab *::after {
-    box-sizing: border-box;
-}
-
-#pi_fab:focus-visible {
-    outline: 2.5px solid var(--pif-accent, #c6a8ff);
-    outline-offset: 3px;
-    border-radius: 18px;
-}
-
-#pi_fab .pi-fab-bubble,
-#pi_fab .pi-fab-px {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1.5px solid var(--pif-border, #4a4360);
-    border-radius: 16px;
-    background: var(--pif-bg, #262231);
-    color: var(--pif-accent, #c6a8ff);
-    box-shadow: var(--pif-shadow, 0 8px 20px rgba(0, 0, 0, .42));
-    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-}
-
-#pi_fab:hover .pi-fab-bubble,
-#pi_fab:hover .pi-fab-px {
-    transform: translateY(-2px);
-    border-color: var(--pif-accent, #c6a8ff);
-    box-shadow: 0 11px 24px rgba(0, 0, 0, .45);
-}
-
-#pi_fab:active .pi-fab-bubble,
-#pi_fab:active .pi-fab-px {
-    transform: scale(.96);
-}
-
-#pi_fab.pi-dragging {
-    cursor: grabbing;
-}
-
-#pi_fab.pi-dragging .pi-fab-bubble,
-#pi_fab.pi-dragging .pi-fab-px {
-    transform: scale(1.06);
-    transition: none;
-}
-
-#pi_fab.pi-dragging *,
-#pi_fab.pi-noanim .pi-fab-bubble,
-#pi_fab.pi-noanim .pi-fab-px {
-    transition: none !important;
-    animation: none !important;
-}
-
-#pi_fab .pi-fab-ico {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 23px;
-    height: 23px;
-    color: inherit;
-}
-
-#pi_fab .pi-fab-ico svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-#pi_fab .pi-fab-dot {
-    position: absolute;
-    top: -2px;
-    right: -2px;
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    border: 2px solid var(--pif-bg, #262231);
-    background: var(--pif-dot, #ff9ec7);
-    pointer-events: none;
-}
-
-#pi_fab .pi-fab-dot[hidden] {
-    display: none;
-}
-
-@media (max-width: 760px) {
-    #pi_fab {
-        width: 42px;
-        height: 42px;
-        border-radius: 14px;
-    }
-
-    #pi_fab .pi-fab-bubble,
-    #pi_fab .pi-fab-px {
-        border-radius: 14px;
-    }
-
-    #pi_fab .pi-fab-ico {
-        width: 20px;
-        height: 20px;
-    }
-
-    #pi_fab .pi-fab-dot {
-        width: 10px;
-        height: 10px;
-    }
 }

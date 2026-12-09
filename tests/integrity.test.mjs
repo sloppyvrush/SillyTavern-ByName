@@ -53,12 +53,12 @@ test('0 UTF-8 BOM во всех .js, .json, .css, .md, .mjs файлах', () =>
     assert.deepEqual(withBom, [], `Найдены файлы с UTF-8 BOM: ${withBom.join(', ')}`);
 });
 
-test('manifest.json валиден (v0.3.0), файлы js и css из манифеста существуют', () => {
+test('manifest.json валиден (v0.3.1), файлы js и css из манифеста существуют', () => {
     const manifestPath = path.join(ROOT, 'manifest.json');
     const raw = fs.readFileSync(manifestPath, 'utf8');
     const manifest = JSON.parse(raw);
 
-    assert.equal(manifest.version, '0.3.0');
+    assert.equal(manifest.version, '0.3.1');
     assert.equal(typeof manifest.display_name, 'string');
     assert.ok(manifest.js, 'manifest.js должен быть указан');
     assert.ok(manifest.css, 'manifest.css должен быть указан');

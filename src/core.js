@@ -5,8 +5,6 @@ export const VALID_THEMES = new Set(['dark', 'light']);
 export const DEFAULT_SETTINGS = Object.freeze({
     enabled: true,
     theme: 'dark',
-    fab: true,
-    fabPos: null,
     injectDepth: 1,
     injectRole: 0,
     globalCooldown: 1,
@@ -129,14 +127,6 @@ function normalizeRealism(raw, fallback = DEFAULT_SETTINGS.defaultRealism) {
         shoesOff: src.shoesOff !== undefined ? Boolean(src.shoesOff) : Boolean(fallback.shoesOff),
         shoesScope: scope,
     };
-}
-
-function sanitizeFabPos(raw) {
-    if (!isPlainObject(raw)) return null;
-    const x = Number(raw.x ?? raw.left);
-    const y = Number(raw.y ?? raw.top);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-    return { x: Math.round(x), y: Math.round(y) };
 }
 
 function makeNickId(text, idx) {
@@ -388,8 +378,6 @@ export function mergeSettings(raw) {
     return {
         enabled: src.enabled !== undefined ? Boolean(src.enabled) : DEFAULT_SETTINGS.enabled,
         theme: VALID_THEMES.has(src.theme) ? src.theme : DEFAULT_SETTINGS.theme,
-        fab: src.fab !== undefined ? Boolean(src.fab) : DEFAULT_SETTINGS.fab,
-        fabPos: sanitizeFabPos(src.fabPos),
         injectDepth: toInt(src.injectDepth, DEFAULT_SETTINGS.injectDepth, 0, 20),
         injectRole: [0, 1, 2].includes(Number(src.injectRole)) ? Number(src.injectRole) : DEFAULT_SETTINGS.injectRole,
         globalCooldown: toInt(src.globalCooldown, DEFAULT_SETTINGS.globalCooldown, 0, 20),

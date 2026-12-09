@@ -27,19 +27,6 @@ export function esc(value) {
 }
 
 /**
- * Возвращает внутреннюю разметку гладкой кнопки-облачка #pi_fab.
- * @param {string} _theme
- * @param {boolean} active
- * @returns {string}
- */
-export function renderFab(_theme, active = false) {
-    return `<span class="pi-fab-bubble">`
-        + `<span class="pi-fab-ico">${icon('bubble')}</span>`
-        + `<span class="pi-fab-dot"${active ? '' : ' hidden'}></span>`
-        + `</span>`;
-}
-
-/**
  * Рендерит компактную карточку настроек для панели расширений SillyTavern (#extensions_settings2).
  * @param {object} settings
  * @param {object} ctxInfo
@@ -71,12 +58,6 @@ export function renderStSettings(settings, ctxInfo = {}) {
         + `<span>Включить «По имени»</span>`
         + `</label>`
         + `<span class="pi-st-badge">${esc(s.enabled !== false ? 'Активно' : 'Пауза')}</span>`
-        + `</div>`
-        + `<div class="pi-st-row">`
-        + `<label class="checkbox_label">`
-        + `<input type="checkbox" data-pi-st="fab"${s.fab !== false ? ' checked' : ''}>`
-        + `<span>Плавающая кнопка</span>`
-        + `</label>`
         + `</div>`
         + `<div class="pi-st-actions">`
         + `<button type="button" class="menu_button" data-pi-action="open-panel">${icon('bubble')} Открыть «По имени»</button>`
@@ -428,7 +409,6 @@ function renderSettingsTab(vm) {
         + `<h3 class="pi-section-title"><span class="pi-section-title-left">${icon('settings')} Поведение и инъекция</span></h3>`
         + `<div class="pi-settings-grid">`
         + `<label class="pi-switch"><input type="checkbox" data-pi-setting="enabled"${settings.enabled !== false ? ' checked' : ''}><span class="pi-switch-track"></span><span>Расширение включено</span></label>`
-        + `<label class="pi-switch"><input type="checkbox" data-pi-setting="fab"${settings.fab !== false ? ' checked' : ''}><span class="pi-switch-track"></span><span>Плавающая кнопка</span></label>`
         + `<div class="pi-field is-full">`
         + `<span class="pi-label">Анти-повтор прозвищ</span>`
         + `<div class="pi-seg" role="group" aria-label="Анти-повтор">${cdBtns}</div>`
